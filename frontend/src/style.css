@@ -1,0 +1,28 @@
+@import url("https://fonts.googleapis.com/css2?family=Barlow:wght@400;600&display=swap");
+:root{color-scheme:dark;--bg:#020f17;--panel:#08202a;--line:#174044;--green:#2fbf5b;--text:#e8f5ee;--red:#ff6b6b}
+*{box-sizing:border-box}
+body{margin:0;display:flex;min-height:100vh;background:var(--bg);color:var(--text);font:16px Barlow,system-ui,sans-serif}
+nav{width:11rem;flex:none;display:flex;flex-direction:column;gap:4px;padding:1rem;background:var(--panel);position:sticky;top:0;height:100vh}
+nav img{width:56px;margin-bottom:1rem}
+nav a{color:inherit;text-decoration:none;padding:.7rem;border-radius:6px}
+[aria-current],[aria-pressed=true]{background:var(--green)!important;color:var(--bg)!important}
+small{margin-top:auto}.on{color:var(--green)}.off{color:var(--red)}
+main{flex:1;min-width:0;padding:1.5rem}
+main.home{background:url(/wallpaper.jpeg) center/cover}
+.home time{font-size:clamp(4rem,14vw,10rem);font-weight:600}
+section{margin-bottom:2rem}header{display:flex;gap:1rem;align-items:center}
+button,input:not([type=range]){font:inherit;color:inherit;background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:.6rem 1rem;min-height:44px}
+button{cursor:pointer;touch-action:none}button:disabled{opacity:.5}
+:focus-visible{outline:2px solid var(--green);outline-offset:2px}
+input{accent-color:var(--green)}
+.row{display:flex;gap:8px;overflow-x:auto;padding:2px}.wrap{flex-wrap:wrap}
+.strip{display:flex;flex-direction:column;align-items:center;gap:8px;flex:0 0 7rem;padding:.8rem .4rem;background:var(--panel);border-radius:6px;text-align:center}
+.strip.muted output{color:var(--red)}.strip [aria-pressed=true]{background:var(--red)!important}
+.fader{writing-mode:vertical-lr;direction:rtl;height:220px;width:44px}
+.preset{min-width:11rem;min-height:5rem}
+.video{display:flex;flex-wrap:wrap;gap:1.5rem}
+.screen{flex:1 1 30rem;aspect-ratio:16/9;background:#000;display:grid;place-items:center}.screen img{width:100%}
+.pad{display:grid;gap:8px;margin-bottom:1rem;grid-template-areas:". up ." "left home right" ". down ."}
+label{display:flex;flex-direction:column;gap:4px;margin:.5rem 0;max-width:20rem}
+.login{display:grid;gap:8px;max-width:20rem}
+@media(max-width:700px){body{flex-direction:column}nav{width:100%;height:auto;flex-direction:row;overflow-x:auto;z-index:1}nav img,nav small{display:none}}

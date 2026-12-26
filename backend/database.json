@@ -1,0 +1,89 @@
+{
+    "0d75e3985a9c3b3aaf123671eb9b400ff88b3e01d41c20c9239c551fbe69590a": "0d75e3985a9c3b3aaf123671eb9b400ff88b3e01d41c20c9239c551fbe69590a",
+    "9745a01f6520997f19a537b7ac87ad842b07b804bfffa9c9c0f04deb1181a9cf": "5e884898da28047151d0e56f8dc6292773603d0d6aabbdd62a11ef721d1542d8",
+    "ca978112ca1bbdcafac231b39a23dc4da786eff8147c4e72b9807785afee48bb": "b8915efcebea2e31563e2adabf23540bb107bbe98b344ecebc72bd7711d98723",
+    "host": "192.168.4.53",
+    "port": "8234",
+    "channels": [
+        "0000",
+        "0101",
+        "0102",
+        "0103",
+        "0104",
+        "0105",
+        "0106",
+        "0107",
+        "0108",
+        "0201",
+        "0202",
+        "0203",
+        "0204",
+        "0205",
+        "0206",
+        "0207",
+        "0208"
+    ],
+    "channels_in": [
+        "0101",
+        "0102",
+        "0103",
+        "0104",
+        "0105",
+        "0106",
+        "0107",
+        "0108"
+    ],
+    "channels_out": [
+        "0201",
+        "0202",
+        "0203",
+        "0204",
+        "0205",
+        "0206",
+        "0207",
+        "0208"
+    ],
+    "presets": {
+        "00": "Auto",
+        "01": "Default",
+        "02": "Videoconferenza",
+        "03": "Presentazione",
+        "04": "Cinema",
+        "05": "Mic-ceiling"
+    },
+    "channels_name": {
+        "0000": "",
+        "0101": "Volume IN 01",
+        "0102": "Volume IN 02",
+        "0103": "Volume IN 03",
+        "0104": "Volume IN 04",
+        "0105": "Volume IN 05",
+        "0106": "Volume IN 06",
+        "0107": "Volume IN 07",
+        "0108": "Volume IN 08",
+        "0201": "Volume OUT 01",
+        "0202": "Volume OUT 02",
+        "0203": "Volume OUT 03",
+        "0204": "Volume OUT 04",
+        "0205": "Volume OUT 05",
+        "0206": "Volume OUT 06",
+        "0207": "Volume OUT 07",
+        "0208": "Volume OUT 08"
+    },
+    "cam_host": "10.232.10.150",
+    "cam_port": 1259,
+    "video_presets": {
+        "00": "aa",
+        "01": "bb"
+    },
+    "post": "8234",
+    "cam_post": "1259",
+    "combined_presets": {
+        "0400": "cinema-a",
+        "0101": "def-b",
+        "0200": "video-a",
+        "0300": "pres-a",
+        "0001": "auto-b",
+        "0500": "mic-a"
+    }
+}
