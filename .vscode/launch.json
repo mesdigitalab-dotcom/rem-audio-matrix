@@ -1,0 +1,10 @@
+{
+  "version": "0.2.0",
+  "configurations": [{
+    "type": "node-terminal",
+    "request": "launch",
+    "name": "AudioMatrix demo",
+    "command": "bash avvia.sh",
+    "cwd": "${workspaceFolder}"
+  }]
+}

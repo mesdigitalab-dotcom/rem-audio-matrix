@@ -3,7 +3,8 @@ from pathlib import Path
 from flask import Flask, Response, abort, jsonify, request, session, send_from_directory
 
 BASE = Path(__file__).parent
-DB = BASE / "database.json"
+SIMULATE = os.environ.get("SIMULATE") == "1"  # demo senza hardware
+DB = BASE / ("database.demo.json" if SIMULATE else "database.json")
 db = json.loads(DB.read_text())
 lock = threading.RLock()
 
@@ -12,6 +13,7 @@ def save():
     tmp.write_text(json.dumps(db, indent=4))
     tmp.replace(DB)
 
+LOG = []  # ultimi comandi simulati (solo demo)
 class Device:
     def __init__(self, host_key, port_key):
         self.keys, self.sock, self.lock = (host_key, port_key), None, threading.Lock()
@@ -20,6 +22,8 @@ class Device:
     def connect(self):
         with self.lock:
             if self.sock: self.sock.close()
+            self.sock = None
+            if SIMULATE: return
             try:
                 self.sock = socket.create_connection((db[self.keys[0]], int(db[self.keys[1]])), timeout=3)
             except (OSError, ValueError):
@@ -28,7 +32,13 @@ class Device:
     def send(self, cmd):
         with self.lock:
             if not self.sock:
-                print("simulato:", cmd); return None
+                print("simulato:", cmd)
+                if SIMULATE and "5AFF63" not in cmd:  # le letture non vengono mostrate
+                    LOG.append({"n": LOG[-1]["n"] + 1 if LOG else 1, "time": time.strftime("%H:%M:%S"),
+                                "device": "matrice" if self.keys[0] == "host" else "camera",
+                                "cmd": cmd, "to": f"{db[self.keys[0]]}:{db[self.keys[1]]}"})
+                    del LOG[:-50]
+                return None
             try:
                 self.sock.sendall(bytes.fromhex(cmd))
                 data = self.sock.recv(1024)
@@ -46,10 +56,12 @@ app.secret_key = os.environ.get("SECRET_KEY") or secrets.token_hex(32)
 app.config["SESSION_COOKIE_SAMESITE"] = "Strict"
 
 def body():
-    return request.get_json(silent=True) or abort(400)
+    d = request.get_json(silent=True)
+    return d if isinstance(d, dict) else abort(400)
 
 def read_channel(ch):
-    v = state["vol"].setdefault(ch, {"value": 50, "muted": False})
+    start = 35 + int(ch) * 7 % 45 if SIMULATE else 50
+    v = state["vol"].setdefault(ch, {"value": start, "muted": False})
     r = audio.send(f"A5C33C5AFF630402{ch}EE")
     if r:
         steps = int(r[22:24] + r[20:22], 16)
@@ -60,7 +72,11 @@ def read_channel(ch):
 
 @app.get("/api/status")
 def status():
-    return jsonify(audio=bool(audio.sock), camera=bool(cam.sock), admin=bool(session.get("admin")))
+    return jsonify(audio=bool(audio.sock), camera=bool(cam.sock), admin=bool(session.get("admin")), test=SIMULATE)
+
+@app.get("/api/log")
+def command_log():
+    return jsonify(list(LOG))
 
 @app.get("/api/channels")
 def channels():
@@ -75,7 +91,7 @@ def set_channel(ch):
         audio.send(f"A5C33C5AFF360303{ch}{int(v['muted']):02X}EE")
     if "value" in data:
         v["value"] = max(0, min(80 if ch == "0000" else 100, int(data["value"])))
-        h = f"{int((v['value'] * .75 - 60) / .1) & 0xFFFF:04X}"
+        h = f"{int(((v['value'] / 100) * 75 - 60) / 0.1) & 0xFFFF:04X}"
         audio.send(f"A5C33C5AFF360404{ch}{h[2:]}{h[:2]}EE")
     return jsonify(v)
 
@@ -110,6 +126,11 @@ def recall(kind, pid):
     if a in db["presets"]:
         audio.send(f"A5C33C5AFF360201{a}EE"); state["audio"] = a
         if audio.sock: time.sleep(3)
+    if SIMULATE and a in db["presets"]:  # in demo ogni preset audio ha i suoi livelli
+        n = int(a, 16)
+        for ch in db["channels"]:
+            state["vol"][ch] = {"value": 30 + (int(ch) * 7 + n * 13) % 50,
+                                "muted": n > 0 and ch != "0000" and (int(ch) + n) % 5 == 0}
     if v in db["video_presets"]:
         cam.send(f"8101043F02{v}FF"); state["video"] = v
     return jsonify(current={"audio": state["audio"], "video": state["video"]})
@@ -118,7 +139,8 @@ def recall(kind, pid):
 def login():
     d = body()
     h = lambda s: hashlib.sha256(str(s).encode()).hexdigest()
-    if db.get(h(d.get("user", ""))) != h(d.get("password", "")):
+    demo = SIMULATE and d.get("user") == "demo" and d.get("password") == "demo"
+    if not demo and db.get(h(d.get("user", ""))) != h(d.get("password", "")):
         time.sleep(1); abort(401)
     session["admin"] = True
     return jsonify(ok=True)
@@ -146,8 +168,16 @@ def settings():
 
 @app.get("/video_feed")
 def video_feed():
-    if not cam.sock: abort(503)
+    if not (cam.sock or SIMULATE): abort(503)
     import cv2
+    def fake():
+        import numpy as np
+        while True:
+            img = np.zeros((360, 640, 3), np.uint8)
+            cv2.putText(img, "CAMERA DEMO " + time.strftime("%H:%M:%S"), (60, 190), cv2.FONT_HERSHEY_SIMPLEX, 1, (90, 190, 50), 2)
+            jpg = cv2.imencode(".jpg", img)[1]
+            yield b"--frame\r\nContent-Type: image/jpeg\r\n\r\n" + jpg.tobytes() + b"\r\n"
+            time.sleep(0.5)
     def frames():
         cap = cv2.VideoCapture(f"rtmp://{db['cam_host']}/live/av0")
         try:
@@ -158,7 +188,7 @@ def video_feed():
                 yield b"--frame\r\nContent-Type: image/jpeg\r\n\r\n" + jpg.tobytes() + b"\r\n"
         finally:
             cap.release()
-    return Response(frames(), mimetype="multipart/x-mixed-replace; boundary=frame")
+    return Response(fake() if SIMULATE else frames(), mimetype="multipart/x-mixed-replace; boundary=frame")
 
 DIST = BASE.parent / "frontend" / "dist"
 
